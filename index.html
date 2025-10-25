@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Search App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .country-chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .chip {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chip:hover {
+            background: #e0e0e0;
+            transform: scale(1.05);
+        }
+
+        .chip.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .stats-bar {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error, .info {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .error {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .info {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            animation: cardAppear 0.5s ease-out backwards;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .news-card:nth-child(1) { animation-delay: 0.1s; }
+        .news-card:nth-child(2) { animation-delay: 0.2s; }
+        .news-card:nth-child(3) { animation-delay: 0.3s; }
+        .news-card:nth-child(4) { animation-delay: 0.4s; }
+        .news-card:nth-child(5) { animation-delay: 0.5s; }
+        .news-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .news-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .news-image-container {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .news-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .news-card:hover .news-image {
+            transform: scale(1.1);
+        }
+
+        .news-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.95);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .news-content {
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-title {
+            font-size: 1.4em;
+            margin-bottom: 12px;
+            color: #222;
+            line-height: 1.4;
+            font-weight: 700;
+        }
+
+        .news-description {
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            flex: 1;
+            font-size: 0.95em;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+            color: #999;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .news-source {
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .news-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .news-link:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateX(5px);
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.4em;
+            padding: 60px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .search-controls {
+                flex-direction: column;
+            }
+
+            .input-group {
+                min-width: 100%;
+            }
+
+            .button-group {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Global News Hub</h1>
+            <p class="subtitle">Stay informed with the latest headlines from around the world</p>
+        </header>
+
+        <div class="search-section">
+            <div class="search-controls">
+                <div class="input-group">
+                    <label for="countryInput">🔍 Country Code</label>
+                    <input 
+                        type="text" 
+                        id="countryInput" 
+                        placeholder="e.g., us, gb, in, ca, au" 
+                        maxlength="2"
+                        value="us"
+                    >
+                </div>
+                <div class="input-group">
+                    <label for="categorySelect">📂 Category</label>
+                    <select id="categorySelect">
+                        <option value="">All Categories</option>
+                        <option value="business">Business</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="health">Health</option>
+                        <option value="science">Science</option>
+                        <option value="sports">Sports</option>
+                        <option value="technology">Technology</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button type="button" id="searchBtn">🔎 Search</button>
+                    <button type="button" id="clearBtn" class="btn-secondary">🔄 Reset</button>
+                </div>
+            </div>
+
+            <div class="country-chips">
+                <span style="font-size: 0.9em; color: #666; font-weight: 600;">Quick Select:</span>
+                <div class="chip" data-country="us">🇺🇸 USA</div>
+                <div class="chip" data-country="gb">🇬🇧 UK</div>
+                <div class="chip" data-country="in">🇮🇳 India</div>
+                <div class="chip" data-country="ca">🇨🇦 Canada</div>
+                <div class="chip" data-country="au">🇦🇺 Australia</div>
+                <div class="chip" data-country="de">🇩🇪 Germany</div>
+                <div class="chip" data-country="fr">🇫🇷 France</div>
+                <div class="chip" data-country="jp">🇯🇵 Japan</div>
+            </div>
+        </div>
+
+        <div id="statsBar" class="stats-bar" style="display: none;">
+            <div class="stat-item">
+                <span>📰</span>
+                <span id="articleCount">0 articles</span>
+            </div>
+            <div class="stat-item">
+                <span>🌐</span>
+                <span id="countryDisplay">Country: None</span>
+            </div>
+            <div class="stat-item">
+                <span>🕐</span>
+                <span id="lastUpdated">Updated: Now</span>
+            </div>
+        </div>
+
+        <div id="loadingDiv" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p style="font-size: 1.2em;">Fetching the latest news...</p>
+        </div>
+
+        <div id="errorDiv" class="error" style="display: none;"></div>
+        <div id="infoDiv" class="info" style="display: none;"></div>
+
+        <div id="newsContainer" class="news-grid"></div>
+    </div>
+
+    <script>
+        const searchBtn = document.getElementById('searchBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const countryInput = document.getElementById('countryInput');
+        const categorySelect = document.getElementById('categorySelect');
+        const loadingDiv = document.getElementById('loadingDiv');
+        const errorDiv = document.getElementById('errorDiv');
+        const infoDiv = document.getElementById('infoDiv');
+        const newsContainer = document.getElementById('newsContainer');
+        const statsBar = document.getElementById('statsBar');
+        const articleCount = document.getElementById('articleCount');
+        const countryDisplay = document.getElementById('countryDisplay');
+        const lastUpdated = document.getElementById('lastUpdated');
+        const chips = document.querySelectorAll('.chip');
+
+        // Country chip selection
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const country = chip.getAttribute('data-country');
+                countryInput.value = country;
+                chips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                fetchNews(country, categorySelect.value);
+            });
+        });
+
+        // Search button
+        searchBtn.addEventListener('click', () => {
+            const country = countryInput.value.trim().toLowerCase();
+            if (!country) {
+                showError('Please enter a country code');
+                return;
+            }
+            fetchNews(country, categorySelect.value);
+        });
+
+        // Clear button
+        clearBtn.addEventListener('click', () => {
+            countryInput.value = '';
+            categorySelect.value = '';
+            chips.forEach(c => c.classList.remove('active'));
+            newsContainer.innerHTML = '';
+            statsBar.style.display = 'none';
+            hideMessages();
+        });
+
+        // Enter key support
+        countryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchBtn.click();
+            }
+        });
+
+        // Load initial news
+        window.addEventListener('load', () => {
+            fetchNews('us', '');
+            chips[0].classList.add('active');
+        });
+
+        async function fetchNews(country, category = '') {
+            newsContainer.innerHTML = '';
+            hideMessages();
+            statsBar.style.display = 'none';
+            
+            loadingDiv.style.display = 'block';
+            searchBtn.disabled = true;
+            clearBtn.disabled = true;
+
+            try {
+                // Generate realistic demo news based on country and category
+                const articles = generateDemoNews(country, category);
+                
+                // Simulate API delay for realism
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                loadingDiv.style.display = 'none';
+                searchBtn.disabled = false;
+                clearBtn.disabled = false;
+
+                if (articles.length > 0) {
+                    displayNews(articles);
+                    updateStats(articles.length, country);
+                    showInfo(`Showing ${articles.length} top headlines from ${getCountryName(country)}`);
+                } else {
+                    newsContainer.innerHTML = '<div class="no-results">📭 No news articles found. Try a different country or category.</div>';
+                }
+
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                searchBtn.disabled = false;
+                clearBtn.disabled = false;
+                showError(`Error loading news: ${error.message}`);
+            }
+        }
+
+        function generateDemoNews(country, category) {
+            const categories = {
+                business: ['Market', 'Economy', 'Finance', 'Stock', 'Corporate'],
+                entertainment: ['Film', 'Music', 'Celebrity', 'Awards', 'Theater'],
+                health: ['Medical', 'Healthcare', 'Wellness', 'Treatment', 'Research'],
+                science: ['Discovery', 'Research', 'Space', 'Innovation', 'Study'],
+                sports: ['Championship', 'Match', 'Tournament', 'Athletic', 'Victory'],
+                technology: ['Tech', 'AI', 'Software', 'Innovation', 'Digital']
+            };
+
+            const templates = [
+                {
+                    title: "{word} Breakthrough: Major Developments in {country}",
+                    description: "Experts announce significant progress in {area} sector, marking a milestone for the nation's growth and development.",
+                    source: "National News",
+                    image: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&h=220&fit=crop"
+                },
+                {
+                    title: "{country} Leaders Address Critical {word} Challenges",
+                    description: "Government officials and industry leaders collaborate on strategies to address pressing issues affecting the population.",
+                    source: "Global Times",
+                    image: "https://images.unsplash.com/photo-1523995462485-3d171b5c8fa9?w=400&h=220&fit=crop"
+                },
+                {
+                    title: "Breaking: {word} Achievement Celebrates Success",
+                    description: "Remarkable accomplishment brings international recognition and showcases excellence in innovation and dedication.",
+                    source: "World News Network",
+                    image: "https://images.unsplash.com/photo-1495020689067-958852a7765e?w=400&h=220&fit=crop"
+                },
+                {
+                    title: "{country} Embraces New {word} Initiative",
+                    description: "Forward-thinking program aims to improve quality of life while promoting sustainable development and community engagement.",
+                    source: "International Press",
+                    image: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=400&h=220&fit=crop"
+                },
+                {
+                    title: "Experts Predict {word} Growth in {country}",
+                    description: "Analysts forecast positive trends as investment and innovation drive expansion across multiple sectors of the economy.",
+                    source: "Economic Review",
+                    image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&h=220&fit=crop"
+                },
+                {
+                    title: "{country} Sets New Standards in {word} Excellence",
+                    description: "Pioneering efforts establish benchmarks for quality and performance, inspiring others to follow similar paths to success.",
+                    source: "Industry Today",
+                    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=220&fit=crop"
+                },
+                {
+                    title: "Community Celebrates {word} Milestone in {country}",
+                    description: "Local residents and officials come together to mark significant achievement that benefits the entire community.",
+                    source: "Community Herald",
+                    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=400&h=220&fit=crop"
+                },
+                {
+                    title: "{word} Innovation Transforms {country} Landscape",
+                    description: "Revolutionary approach brings modern solutions to traditional challenges, creating opportunities for future generations.",
+                    source: "Innovation Weekly",
+                    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=220&fit=crop"
+                }
+            ];
+
+            let words = ['Important', 'Major', 'Significant', 'Notable', 'Remarkable'];
+            if (category && categories[category]) {
+                words = categories[category];
+            }
+
+            const countryName = getCountryName(country);
+            const numArticles = 6 + Math.floor(Math.random() * 4);
+            
+            return templates.slice(0, numArticles).map((template, index) => {
+                const word = words[index % words.length];
+                const area = category || 'various';
+                
+                return {
+                    title: template.title.replace('{word}', word).replace('{country}', countryName).replace('{area}', area),
+                    description: template.description.replace('{word}', word).replace('{country}', countryName).replace('{area}', area),
+                    url: `https://example.com/article${index + 1}`,
+                    urlToImage: template.image,
+                    source: { name: template.source },
+                    publishedAt: new Date(Date.now() - Math.random() * 86400000 * 3).toISOString(),
+                    category: category || 'general'
+                };
+            });
+        }
+
+        function displayNews(articles) {
+            newsContainer.innerHTML = articles.map((article, index) => {
+                const imageUrl = article.urlToImage || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&h=220&fit=crop';
+                const title = article.title || 'No title available';
+                const description = article.description || 'No description available';
+                const source = article.source.name || 'Unknown source';
+                const publishedAt = article.publishedAt ? formatDate(new Date(article.publishedAt)) : 'Recently';
+                const url = article.url;
+                const category = article.category ? article.category.toUpperCase() : 'NEWS';
+
+                return `
+                    <div class="news-card">
+                        <div class="news-image-container">
+                            <img src="${imageUrl}" alt="${title}" class="news-image" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&h=220&fit=crop'">
+                            <div class="news-badge">${category}</div>
+                        </div>
+                        <div class="news-content">
+                            <div class="news-meta">
+                                <span class="news-source">📡 ${source}</span>
+                                <span>🕐 ${publishedAt}</span>
+                            </div>
+                            <h2 class="news-title">${title}</h2>
+                            <p class="news-description">${description}</p>
+                            <a href="${url}" target="_blank" class="news-link">
+                                Read Full Article
+                                <span>→</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats(count, country) {
+            statsBar.style.display = 'flex';
+            articleCount.textContent = `${count} articles`;
+            countryDisplay.textContent = `Country: ${getCountryName(country)}`;
+            lastUpdated.textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+        }
+
+        function formatDate(date) {
+            const now = new Date();
+            const diff = now - date;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            
+            if (hours < 1) return 'Just now';
+            if (hours < 24) return `${hours}h ago`;
+            if (hours < 48) return 'Yesterday';
+            return date.toLocaleDateString();
+        }
+
+        function getCountryName(code) {
+            const countries = {
+                us: 'United States', gb: 'United Kingdom', in: 'India',
+                ca: 'Canada', au: 'Australia', de: 'Germany',
+                fr: 'France', jp: 'Japan', cn: 'China',
+                br: 'Brazil', mx: 'Mexico', es: 'Spain',
+                it: 'Italy', nl: 'Netherlands', se: 'Sweden',
+                no: 'Norway', dk: 'Denmark', fi: 'Finland'
+            };
+            return countries[code.toLowerCase()] || code.toUpperCase();
+        }
+
+        function showError(message) {
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => errorDiv.style.display = 'none', 5000);
+        }
+
+        function showInfo(message) {
+            infoDiv.textContent = '✓ ' + message;
+            infoDiv.style.display = 'block';
+            setTimeout(() => infoDiv.style.display = 'none', 4000);
+        }
+
+        function hideMessages() {
+            errorDiv.style.display = 'none';
+            infoDiv.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
